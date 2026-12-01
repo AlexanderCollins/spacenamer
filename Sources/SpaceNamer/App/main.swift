@@ -4,12 +4,12 @@ import SpaceNamerCore
 #if DEBUG
 // `--render-labels <file.png>`: draws Mission Control's names offscreen and quits.
 if let index = CommandLine.arguments.firstIndex(of: "--render-labels"), index + 1 < CommandLine.arguments.count {
-    MainActor.assumeIsolated { LabelPreview.render(to: CommandLine.arguments[index + 1]) }
+    mainActorAssumeIsolated { LabelPreview.render(to: CommandLine.arguments[index + 1]) }
     exit(0)
 }
 // `--render-finish <file.png>`: draws the pop-up for an agent finishing offscreen and quits.
 if let index = CommandLine.arguments.firstIndex(of: "--render-finish"), index + 1 < CommandLine.arguments.count {
-    MainActor.assumeIsolated {
+    mainActorAssumeIsolated {
         _ = NSApplication.shared
         let model = AppModel(preferences: Preferences(), store: NameStore())
         model.refresh()
@@ -25,7 +25,7 @@ if let index = CommandLine.arguments.firstIndex(of: "--render-finish"), index + 
 }
 #endif
 
-MainActor.assumeIsolated {
+mainActorAssumeIsolated {
     let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate

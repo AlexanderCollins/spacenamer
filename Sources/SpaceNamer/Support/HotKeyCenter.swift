@@ -60,7 +60,7 @@ final class HotKeyCenter {
             )
             guard status == noErr, id.signature == HotKeyCenter.signature else { return OSStatus(eventNotHandledErr) }
             let center = Unmanaged<HotKeyCenter>.fromOpaque(context).takeUnretainedValue()
-            MainActor.assumeIsolated { center.fire(id.id) }
+            mainActorAssumeIsolated { center.fire(id.id) }
             return noErr
         }, 1, &eventType, context, &handler)
     }

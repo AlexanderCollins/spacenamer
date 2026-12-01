@@ -21,7 +21,7 @@ final class WindowInventory {
         queue.async {
             let pidsBySpace = Self.collect(using: reader)
             DispatchQueue.main.async {
-                MainActor.assumeIsolated {
+                mainActorAssumeIsolated {
                     self.isRefreshing = false
                     completion(Self.resolve(pidsBySpace))
                 }
