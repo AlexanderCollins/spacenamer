@@ -72,7 +72,7 @@ final class UpdateChecker: ObservableObject {
 
         // Hourly, so a Mac that slept through a check catches up soon after it wakes.
         let timer = Timer(timeInterval: 60 * 60, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.checkIfDue() }
+            mainActorAssumeIsolated { self?.checkIfDue() }
         }
         timer.tolerance = 5 * 60
         RunLoop.main.add(timer, forMode: .common)

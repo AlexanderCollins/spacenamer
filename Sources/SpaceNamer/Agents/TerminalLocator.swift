@@ -74,13 +74,14 @@ final class TerminalLocator {
                     found[String(parts[1])] = window
                 }
             }
+            let foundWindows = found
             DispatchQueue.main.async {
-                MainActor.assumeIsolated {
+                mainActorAssumeIsolated {
                     self.refreshing = false
                     self.refreshedAt = Date()
-                    self.log.debug("terminal windows: \(found.count) ttys")
-                    guard found != self.windowByTerminal else { return }
-                    self.windowByTerminal = found
+                    self.log.debug("terminal windows: \(foundWindows.count) ttys")
+                    guard foundWindows != self.windowByTerminal else { return }
+                    self.windowByTerminal = foundWindows
                     self.onChange?()
                 }
             }

@@ -55,7 +55,7 @@ final class SwitcherController: NSObject, NSTextFieldDelegate, NSTableViewDataSo
         panel.keyEquivalentHandler = { [weak self] event in self?.handleKeyEquivalent(event) ?? false }
         panel.cancelHandler = { [weak self] in self?.cancel() }
         NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.close() }
+            mainActorAssumeIsolated { self?.close() }
         }
 
         Publishers.Merge4(

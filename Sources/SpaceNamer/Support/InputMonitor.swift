@@ -56,7 +56,7 @@ final class InputMonitor {
             callback: { _, type, event, context in
                 if let context {
                     let monitor = Unmanaged<InputMonitor>.fromOpaque(context).takeUnretainedValue()
-                    MainActor.assumeIsolated { monitor.handle(type, event) }
+                    mainActorAssumeIsolated { monitor.handle(type, event) }
                 }
                 return Unmanaged.passUnretained(event)
             },

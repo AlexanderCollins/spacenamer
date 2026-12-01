@@ -241,7 +241,7 @@ final class MissionControlOverlay {
 
     func start() {
         reader.onEvent = { [weak self] event in
-            MainActor.assumeIsolated { self?.handle(event) }
+            mainActorAssumeIsolated { self?.handle(event) }
         }
 
         // The window server says when Mission Control starts to come up, however it was
@@ -249,17 +249,17 @@ final class MissionControlOverlay {
         Self.current = self
         let began = SNObserveWindowServerEvent(.exposeBegan) { _ in
             let now = CACurrentMediaTime()
-            DispatchQueue.main.async { MainActor.assumeIsolated { MissionControlOverlay.current?.exposeBegan(at: now) } }
+            DispatchQueue.main.async { mainActorAssumeIsolated { MissionControlOverlay.current?.exposeBegan(at: now) } }
         }
         let ended = SNObserveWindowServerEvent(.exposeEnded) { _ in
-            DispatchQueue.main.async { MainActor.assumeIsolated { MissionControlOverlay.current?.exposeState = .inactive } }
+            DispatchQueue.main.async { mainActorAssumeIsolated { MissionControlOverlay.current?.exposeState = .inactive } }
         }
         hasExposeSignals = began && ended
 
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] note in
             let bundleID = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier
-            MainActor.assumeIsolated {
+            mainActorAssumeIsolated {
                 guard let self, bundleID == "com.apple.dock" else { return }
                 // The Dock restarted: anything on screen is stale.
                 self.endSession()
@@ -268,7 +268,7 @@ final class MissionControlOverlay {
             }
         }
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
+            mainActorAssumeIsolated {
                 self?.endSession()
                 self?.rebuildWindows()
             }
@@ -276,7 +276,8 @@ final class MissionControlOverlay {
         appearanceObservation = NSApp.observe(\.effectiveAppearance) { [weak self] app, _ in
             let appearance = app.effectiveAppearance
             DispatchQueue.main.async {
-                MainActor.assumeIsolated { self?.windows.values.forEach { $0.canvas.style = LabelStyle.resolve(for: appearance) } }
+                let owner = self
+                mainActorAssumeIsolated { owner?.windows.values.forEach { $0.canvas.style = LabelStyle.resolve(for: appearance) } }
             }
         }
 
@@ -478,7 +479,7 @@ final class MissionControlOverlay {
             guard let context else { return }
             let overlay = Unmanaged<MissionControlOverlay>.fromOpaque(context).takeUnretainedValue()
             let name = notification as String
-            MainActor.assumeIsolated { overlay.handleDockNotification(name) }
+            mainActorAssumeIsolated { overlay.handleDockNotification(name) }
         }
         guard AXObserverCreate(dock.processIdentifier, callback, &created) == .success, let created else { return }
         let element = AXUIElementCreateApplication(dock.processIdentifier)
@@ -1105,7 +1106,7 @@ final class MissionControlOverlay {
                 let overlay = Unmanaged<MissionControlOverlay>.fromOpaque(context).takeUnretainedValue()
                 let location = event.location
                 let stamp = Double(event.timestamp) / 1_000_000_000
-                MainActor.assumeIsolated { overlay.handleMouse(type, at: location, time: stamp) }
+                mainActorAssumeIsolated { overlay.handleMouse(type, at: location, time: stamp) }
             }
             return Unmanaged.passUnretained(event)
         }, userInfo: context) else { return }
@@ -1366,7 +1367,7 @@ final class MissionControlOverlay {
     private func startSnapshotRefresh() {
         guard snapshotTimer == nil else { return }
         let timer = Timer(timeInterval: Self.snapshotInterval, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.model.refresh() }
+            mainActorAssumeIsolated { self?.model.refresh() }
         }
         timer.tolerance = 0.02
         RunLoop.main.add(timer, forMode: .common)

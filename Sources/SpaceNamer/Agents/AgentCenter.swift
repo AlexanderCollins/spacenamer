@@ -58,7 +58,7 @@ final class AgentCenter: ObservableObject {
 
     func start() {
         server = AgentSocket.Server(queue: .main) { [weak self] report in
-            MainActor.assumeIsolated { self?.handle(report) ?? AgentReply(error: "SpaceNamer is quitting.") }
+            mainActorAssumeIsolated { self?.handle(report) ?? AgentReply(error: "SpaceNamer is quitting.") }
         }
         linkHelper()
         terminals.onChange = { [weak self] in self?.rebindToWindows() }
@@ -71,7 +71,7 @@ final class AgentCenter: ObservableObject {
             .store(in: &cancellables)
 
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.readSessionFiles() }
+            mainActorAssumeIsolated { self?.readSessionFiles() }
         }
         timer.tolerance = 0.2
         RunLoop.main.add(timer, forMode: .common)
@@ -268,7 +268,7 @@ final class AgentCenter: ObservableObject {
     private func watchExit(of pid: Int32) {
         let source = DispatchSource.makeProcessSource(identifier: pid, eventMask: .exit, queue: .main)
         source.setEventHandler { [weak self] in
-            MainActor.assumeIsolated { self?.remove(pid) }
+            mainActorAssumeIsolated { self?.remove(pid) }
         }
         source.resume()
         exitWatchers[pid] = source
@@ -301,7 +301,7 @@ final class AgentCenter: ObservableObject {
         acknowledgeWork?.cancel()
         guard let earliest = visibleSince.values.min() else { return }
         let work = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated { self?.acknowledgeSeen() }
+            mainActorAssumeIsolated { self?.acknowledgeSeen() }
         }
         acknowledgeWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + max(0.05, Self.seenAfter - now.timeIntervalSince(earliest)), execute: work)
@@ -396,7 +396,7 @@ final class AgentCenter: ObservableObject {
         }
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor, eventMask: [.write, .extend, .delete, .rename], queue: .main)
         source.setEventHandler { [weak self, weak source] in
-            MainActor.assumeIsolated {
+            mainActorAssumeIsolated {
                 guard let self, let source else { return }
                 if !source.data.isDisjoint(with: [.delete, .rename]) {
                     source.cancel()
@@ -417,7 +417,7 @@ final class AgentCenter: ObservableObject {
     private func scheduleTitleRead(of pid: Int32) {
         guard pendingTitleReads.insert(pid).inserted else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            MainActor.assumeIsolated {
+            mainActorAssumeIsolated {
                 guard let self else { return }
                 self.pendingTitleReads.remove(pid)
                 self.readTitle(of: pid, force: true)
@@ -430,7 +430,7 @@ final class AgentCenter: ObservableObject {
     private func retryWatching() {
         guard watchRetry == nil else { return }
         let timer = Timer(timeInterval: 2, repeats: true) { [weak self] timer in
-            MainActor.assumeIsolated {
+            mainActorAssumeIsolated {
                 guard let self else { return timer.invalidate() }
                 // While this timer is `watchRetry`, a watch that fails again doesn't start
                 // another one.
@@ -487,8 +487,9 @@ final class AgentCenter: ObservableObject {
         titleQueue.async { [weak self] in
             let title = ChatTitle.read(transcript: URL(fileURLWithPath: path), session: id)
             DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    guard let self, self.sessions[pid]?.sessionID == id else { return }
+                let owner = self
+                mainActorAssumeIsolated {
+                    guard let self = owner, self.sessions[pid]?.sessionID == id else { return }
                     self.noteChat(title, of: pid)
                 }
             }

@@ -127,7 +127,7 @@ private enum Runtime {
 
         let original = unsafeBitCast(method_getImplementation(method), to: SetSnapshot.self)
         let override: @convention(block) (NSView, NSImage?, ObjCBool, UInt32, ObjCBool) -> Void = { view, image, inactive, theme, shadow in
-            let drawn = MainActor.assumeIsolated { MenuBarReplicas.current?.draw(view) ?? false }
+            let drawn = mainActorAssumeIsolated { MenuBarReplicas.current?.draw(view) ?? false }
             if !drawn { original(view, setSnapshot, image, inactive, theme, shadow) }
         }
         class_addMethod(subclass, setSnapshot, imp_implementationWithBlock(override), encoding)

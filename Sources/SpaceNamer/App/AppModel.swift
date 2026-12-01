@@ -111,7 +111,7 @@ final class AppModel: ObservableObject {
         pollTimer?.invalidate()
         guard !asleep else { return }
         let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refresh() }
+            mainActorAssumeIsolated { self?.refresh() }
         }
         timer.tolerance = 0.5
         RunLoop.main.add(timer, forMode: .common)
@@ -132,7 +132,7 @@ final class AppModel: ObservableObject {
 
     private func observe(_ center: NotificationCenter, _ name: Notification.Name, _ handler: @escaping (AppModel) -> Void) {
         let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
+            mainActorAssumeIsolated {
                 guard let self else { return }
                 handler(self)
             }
@@ -172,7 +172,7 @@ final class AppModel: ObservableObject {
             permissionTimer = nil
         } else if permissionTimer == nil {
             let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { self?.refreshPermission() }
+                mainActorAssumeIsolated { self?.refreshPermission() }
             }
             timer.tolerance = 1
             RunLoop.main.add(timer, forMode: .common)
