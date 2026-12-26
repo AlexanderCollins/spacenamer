@@ -39,7 +39,7 @@ struct AgentsSettingsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var preferences: Preferences
     @ObservedObject var agents: AgentCenter
-    @State private var pluginInstalled = ClaudePlugin.isInstalled
+    @LegacyState private var pluginInstalled = ClaudePlugin.isInstalled
 
     private var helperPath: String {
         Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/spacenamer").path

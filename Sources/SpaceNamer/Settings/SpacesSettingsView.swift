@@ -4,7 +4,7 @@ import SwiftUI
 
 struct SpacesSettingsView: View {
     @ObservedObject var model: AppModel
-    @State private var confirmingReset = false
+    @LegacyState private var confirmingReset = false
 
     var body: some View {
         Form {
@@ -71,7 +71,7 @@ private struct SpaceRow: View {
     @ObservedObject var model: AppModel
     let space: Space
     let isCurrent: Bool
-    @State private var name = ""
+    @LegacyState private var name = ""
     @FocusState private var editing: Bool
 
     var body: some View {
