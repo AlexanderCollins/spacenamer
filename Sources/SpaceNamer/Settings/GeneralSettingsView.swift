@@ -5,9 +5,9 @@ struct GeneralSettingsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var preferences: Preferences
     @ObservedObject var updates: UpdateChecker
-    @State private var launchAtLogin = LaunchAtLogin.isEnabled
-    @State private var launchNeedsApproval = LaunchAtLogin.needsApproval
-    @State private var launchError: String?
+    @LegacyState private var launchAtLogin = LaunchAtLogin.isEnabled
+    @LegacyState private var launchNeedsApproval = LaunchAtLogin.needsApproval
+    @LegacyState private var launchError: String?
 
     var body: some View {
         Form {
